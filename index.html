@@ -2584,6 +2584,125 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
 #monthlyView #cal .monthly-event-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #monthlyView #cal .monthly-event-scroll .ev{flex-shrink:0}
 </style>
+<style id="mobile-touch-layout-v1">
+/* Desktop layout remains unchanged. */
+.monthly-phone-agenda,.monthly-phone-count,.home-phone-count{display:none}
+@media (min-width:761px) and (any-pointer:coarse){
+  #monthlyView.active .monthly-full{
+    height:clamp(600px,calc(100dvh - 55px),1000px)!important;
+    min-height:0!important;max-height:none!important;overflow:hidden!important;
+  }
+  #monthlyView #cal{
+    flex:1 1 0!important;height:0!important;min-height:0!important;
+    grid-template-rows:repeat(6,minmax(0,1fr))!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  }
+  #monthlyView #cal .day{height:100%!important;min-height:0!important}
+  #monthlyView #cal .monthly-event-scroll{
+    flex:1 1 0!important;height:0!important;min-height:0!important;overflow-y:auto!important;
+    touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  }
+  #monthlyView #cal .monthly-event-scroll .ev{flex-shrink:0;overflow-wrap:anywhere!important;word-break:normal!important}
+}
+@media(max-width:760px){
+  html,body{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+  .tab-app,.tab-app.home-active,.tab-app:not(.home-active){
+    display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;
+    height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    padding:0!important;overflow:hidden!important;
+  }
+  .tab-app .tab-top,.tab-app.home-active .tab-top{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;
+    padding:9px 10px 7px!important;gap:8px!important;margin:0!important;flex:0 0 auto!important;
+  }
+  .tab-app .tab-top .brand{font-size:15px!important}
+  .tab-app .tab-top .main-tabs,.tab-app.home-active .tab-top .main-tabs{
+    display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;
+    overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;gap:6px!important;max-width:100%!important;
+    padding:2px 1px 5px!important;touch-action:pan-x;-webkit-overflow-scrolling:touch;
+  }
+  .tab-app .main-tabs .tab-btn,.tab-app .main-tabs #settingsBtn{
+    flex:0 0 auto!important;min-width:max-content!important;width:auto!important;min-height:38px!important;
+    padding:6px 10px!important;gap:5px!important;white-space:nowrap!important;font-size:12px!important;
+  }
+  .tab-app .main-tabs .sidebar-icon{flex:0 0 17px!important;width:17px!important;height:17px!important}
+  .tab-app .main-tabs .sidebar-label{white-space:nowrap!important}
+  .tab-app .view-stage,.tab-app.home-active .view-stage,.tab-app:not(.home-active) .view-stage{
+    flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;
+    width:100%!important;padding:9px 9px calc(20px + env(safe-area-inset-bottom,0px))!important;
+    overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;
+  }
+  .tab-app:not(.home-active) .view-panel.active{height:auto!important;min-height:0!important;overflow:visible!important}
+  .tab-app .monthly-full,.tab-app .weekly-full,.tab-app .notepad-page,.tab-app .sticky-page{
+    height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+  }
+  #monthlyView .monthly-full{padding:10px!important}
+  #monthlyView .section-head{padding:0 4px!important;height:44px!important}
+  #monthlyView .section-head .title{font-size:19px!important}
+  #monthlyView .nav{gap:3px!important}
+  #monthlyView .nav strong{min-width:78px!important;font-size:13px!important}
+  #monthlyView .weekdays,#monthlyView #cal{width:100%!important;margin:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+  #monthlyView .weekdays{height:28px!important;align-items:center}
+  #monthlyView #cal{flex:none!important;height:auto!important;min-height:0!important;grid-template-rows:repeat(6,48px)!important}
+  #monthlyView #cal .day{padding:2px!important;align-items:center;justify-content:flex-start;gap:1px;height:48px!important;min-height:0!important}
+  #monthlyView #cal .day .monthly-day-head{flex:none;justify-content:center;width:100%}
+  #monthlyView #cal .day .num{width:23px!important;height:23px!important;font-size:13px!important}
+  #monthlyView #cal .monthly-event-scroll,#monthlyView #cal .holiday-name,#monthlyView #cal .monthly-event-count{display:none!important}
+  #monthlyView #cal .monthly-phone-count{display:block;font-size:10px;line-height:13px;color:var(--muted);white-space:nowrap}
+  #monthlyView #cal .day.selected:not(.phone-selected){box-shadow:none!important}
+  #monthlyView #cal .day.phone-selected{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--soft)!important}
+  #monthlyView .monthly-phone-agenda{display:block;margin-top:14px;min-width:0}
+  .phone-agenda-head{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:7px 2px 10px;border-bottom:1px solid var(--line)}
+  .phone-agenda-head strong{font-size:16px;display:block}
+  .phone-agenda-head small{display:block;font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+  .phone-agenda-head button{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);padding:8px;font:inherit;font-size:13px;min-height:38px;cursor:pointer}
+  .phone-agenda-list{display:flex;flex-direction:column;gap:5px;padding:8px 0}
+  .phone-agenda-event{border:1px solid var(--line);border-radius:7px;padding:10px;text-align:left;font:inherit;font-size:calc(14px + var(--diary-text-adjust,0px));color:var(--ink);min-height:40px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;cursor:pointer}
+  .phone-agenda-event:not([class*="mark-"]){background:var(--paper)}
+  .phone-agenda-empty{color:var(--muted);font-size:13px;margin:8px 0}
+  #weeklyView .weekly-full{padding:8px!important}
+  #weeklyView .week-head{padding:3px 4px!important;height:auto!important;min-height:45px!important;gap:5px}
+  #weeklyView .week-head .title{font-size:19px!important}
+  #weeklyView .week-range{font-size:13px!important;margin-left:3px!important}
+  #weeklyView .weeknav{gap:3px!important}
+  #weeklyView #week.weekbody{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;
+    grid-auto-rows:auto!important;gap:8px!important;flex:none!important;height:auto!important;min-height:0!important;
+    margin:0!important;padding:0!important;overflow:visible!important;border:0!important;
+  }
+  #week > .wday:nth-child(n){
+    grid-column:1!important;grid-row:auto!important;align-self:stretch!important;width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+    padding:10px!important;border:1px solid var(--line)!important;border-radius:10px!important;
+  }
+  #week > .wday:nth-child(n) .week-events{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:140px!important;overflow-y:auto!important;touch-action:pan-y}
+  #week > .wday:nth-child(n) .week-event-text,#week > .wday:nth-child(n) .task .txt{font-size:calc(14px + var(--diary-text-adjust,0px))!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.45!important}
+  #week > .wday:nth-child(n) .tasks{flex:0 0 auto!important;height:auto!important;min-height:35px!important;max-height:260px!important}
+  #week > .wday:nth-child(n) .add,#week > .wday:nth-child(n) .add input[data-add]{min-height:32px!important;height:32px!important}
+  #week > .notes.week-unified-notes{grid-column:1!important;grid-row:auto!important;height:180px!important;min-height:180px!important}
+  .tab-app.home-active .home-page > .home-card:first-child{height:auto!important;min-height:0!important}
+  .tab-app.home-active .home-week-plan{display:grid!important;grid-template-columns:minmax(0,1fr)!important;height:auto!important;overflow:visible!important;gap:8px!important}
+  .tab-app.home-active .home-plan-day{height:auto!important;min-height:170px!important;padding:10px!important;overflow:visible!important}
+  .tab-app.home-active .home-plan-day > .home-plan-list{flex:0 0 auto!important;min-height:30px!important;max-height:170px!important}
+  .tab-app.home-active .home-plan-event,.tab-app.home-active .home-plan-task{font-size:calc(14px + var(--diary-text-adjust,0px))!important;overflow-wrap:anywhere}
+  .tab-app.home-active .home-bottom-layout{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+  .tab-app.home-active .home-mini-month-card{height:350px!important;min-height:350px!important}
+  .tab-app.home-active .home-mini-event-list,.tab-app.home-active .home-mini-holiday{display:none!important}
+  .tab-app.home-active .home-phone-count{display:block;font-size:11px!important;color:var(--muted);white-space:nowrap}
+  .tab-app.home-active .home-side-previews{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;min-height:0!important;height:auto!important}
+  .tab-app.home-active .home-side-preview{min-height:115px!important}
+  .tab-app .notepad-page .notepad-layout{display:flex!important;flex-direction:column!important;min-height:0!important}
+  .tab-app .notepad-page .scratch-sidebar{max-height:260px;overflow:auto}
+  .tab-app .notepad-page .scratch-list{min-height:100px!important;max-height:160px}
+  .tab-app .notepad-page .scratch-editor{min-width:0!important}
+  .tab-app .notepad-page{padding:10px!important}
+  .tab-app .sticky-page .sticky-grid{grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}
+  #shortcutGroups .shortcut-link{overflow-wrap:anywhere!important;word-break:normal!important;white-space:normal!important}
+  .modal.on .box,dialog{max-width:calc(100vw - 20px)!important}
+  input:not([type=checkbox]):not([type=color]):not([type=range]),textarea,select,[contenteditable=true]{font-size:16px!important}
+}
+</style>
 </head>
 <body>
 <div class="app tab-app home-active">
@@ -2628,6 +2747,7 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
         <div class="section-head"><div class="title">Monthly</div><div class="nav"><button id="pm">‹</button><strong id="ml"></strong><button id="nm">›</button></div></div>
         <div class="weekdays"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
         <div class="days" id="cal"></div>
+        <section class="monthly-phone-agenda" id="monthlyPhoneAgenda" aria-label="선택한 날짜의 일정"></section>
       </div>
     </section>
 
@@ -3141,18 +3261,37 @@ function key(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'
 function monday(d){let x=new Date(d);x.setHours(12,0,0,0);let n=x.getDay();x.setDate(x.getDate()-(n===0?6:n-1));return x}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
+function isPhoneDiary(){return window.matchMedia('(max-width:760px)').matches}
+function openMonthlyAdd(k){
+ const [y,m,d]=k.split('-').map(Number);
+ modalKey=k;$('#modalDate').textContent=`${m}월 ${d}일 일정`;$('#eventText').value='';
+ setEventColor('');
+ $('#modal').classList.add('on');$('#eventText').focus();
+}
+function renderPhoneAgenda(d){
+ const k=key(d),dayEvents=events[k]||[],hol=holidays[k]||'';
+ const host=$('#monthlyPhoneAgenda');
+ if(!host)return;
+ host.innerHTML=`<div class="phone-agenda-head"><div><strong>${d.getMonth()+1}월 ${d.getDate()}일 (${['일','월','화','수','목','금','토'][d.getDay()]})</strong><small>${dayEvents.length}개 일정${hol?' · '+esc(hol):''}</small></div><button type="button" data-phone-add="${k}">+ 일정 추가</button></div>
+ <div class="phone-agenda-list">${dayEvents.length?dayEvents.map(e=>`<button type="button" class="phone-agenda-event ${e.color?'mark-'+e.color:''}" data-edit-event="${esc(String(e.id))}">${esc(e.text)}</button>`).join(''):'<p class="phone-agenda-empty">등록된 일정이 없어요.</p>'}</div>`;
+ host.querySelector('[data-phone-add]').onclick=()=>{selected=new Date(d);weekStart=monday(selected);openMonthlyAdd(k);};
+}
 function renderCal(){
  let y=month.getFullYear(),m=month.getMonth(); buildHolidays(y); $('#ml').textContent=`${y}. ${String(m+1).padStart(2,'0')}`;
+ const phoneDate=selected.getFullYear()===y&&selected.getMonth()===m?selected:new Date(y,m,1);
  let first=new Date(y,m,1).getDay(), last=new Date(y,m+1,0).getDate(), arr=[];
  for(let i=first-1;i>=0;i--)arr.push(new Date(y,m,-i)); for(let d=1;d<=last;d++)arr.push(new Date(y,m,d)); let n=1;while(arr.length<42)arr.push(new Date(y,m+1,n++));
  $('#cal').innerHTML=arr.map(d=>{
    let k=key(d),other=d.getMonth()!=m,sel=k==key(selected),tod=k==key(now);let hol=holidays[k]||'', dow=d.getDay();
-   return `<div class="day ${other?'other':''} ${sel?'selected':''} ${tod?'today':''} ${hol?'holiday':''} ${dow===0?'sunday':''} ${dow===6?'saturday':''}" data-k="${k}">
+   const count=(events[k]||[]).length,phoneSel=k===key(phoneDate);
+   return `<div class="day ${other?'other':''} ${sel?'selected':''} ${phoneSel?'phone-selected':''} ${tod?'today':''} ${hol?'holiday':''} ${dow===0?'sunday':''} ${dow===6?'saturday':''}" data-k="${k}">
      <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${(events[k]||[]).length>(hol?2:3)?`<span class="monthly-event-count">${(events[k]||[]).length}개</span>`:''}</div>
      ${hol?`<div class="holiday-name">${hol}</div>`:''}
-     <div class="monthly-event-scroll" aria-label="일정 목록">${(events[k]||[]).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${e.id}">${esc(e.text)}</div>`).join('')}</div>
+     <span class="monthly-phone-count">${count?count+'개':''}</span>
+     <div class="monthly-event-scroll" aria-label="일정 목록">${(events[k]||[]).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${esc(String(e.id))}">${esc(e.text)}</div>`).join('')}</div>
    </div>`
  }).join('');
+ renderPhoneAgenda(phoneDate);
  document.querySelectorAll('[data-edit-event]').forEach(el=>el.onclick=e=>{
    e.stopPropagation();
    const id=el.dataset.editEvent;
@@ -3163,12 +3302,13 @@ function renderCal(){
    }
    if(item) openEdit('event',key,item);
  });
- document.querySelectorAll('.day').forEach(el=>el.onclick=()=>{
-   let [y,m,d]=el.dataset.k.split('-').map(Number);
-   selected=new Date(y,m-1,d);weekStart=monday(selected);renderCal();renderWeek();
-   modalKey=el.dataset.k;$('#modalDate').textContent=`${m}월 ${d}일 일정`;$('#eventText').value='';
-   setEventColor('');
-   $('#modal').classList.add('on');$('#eventText').focus()
+ document.querySelectorAll('#cal .day').forEach(el=>el.onclick=()=>{
+   const k=el.dataset.k;let [y,m,d]=k.split('-').map(Number);
+   selected=new Date(y,m-1,d);weekStart=monday(selected);
+   const phone=isPhoneDiary();
+   if(phone&&(y!==month.getFullYear()||m-1!==month.getMonth()))month=new Date(y,m-1,1);
+   renderCal();renderWeek();
+   if(!phone)openMonthlyAdd(k);
  })
 }
 
@@ -3591,7 +3731,7 @@ function renderHome(){
   $('#homeMiniMonth').innerHTML=['일','월','화','수','목','금','토'].map((x,i)=>`<span class="home-mini-weekday ${i===0?'sun':''}">${x}</span>`).join('')+cells.map(d=>{
     if(!d)return '<span class="home-mini-blank"></span>';
     const k=key(d),ev=events[k]||[],hol=holidays[k]||'',isToday=k===todayKey;
-    return `<button type="button" class="home-mini-date ${isToday?'is-today':''}" data-home-month-date="${k}" title="${esc(hol||'')} ${ev.length}개 일정"><span>${d.getDate()}</span>${hol?`<small class="home-mini-holiday">${esc(hol)}</small>`:''}${ev.length?`<span class="home-mini-event-list">${ev.slice(0,3).map(x=>`<small class="home-mini-event ${x.color?'mark-'+x.color:''}">${esc(x.text)}</small>`).join('')}${ev.length>3?`<small class="home-mini-more">+${ev.length-3}</small>`:''}</span>`:''}</button>`;
+    return `<button type="button" class="home-mini-date ${isToday?'is-today':''}" data-home-month-date="${k}" title="${esc(hol||'')} ${ev.length}개 일정"><span>${d.getDate()}</span>${hol?`<small class="home-mini-holiday">${esc(hol)}</small>`:''}${ev.length?`<span class="home-mini-event-list">${ev.slice(0,3).map(x=>`<small class="home-mini-event ${x.color?'mark-'+x.color:''}">${esc(x.text)}</small>`).join('')}${ev.length>3?`<small class="home-mini-more">+${ev.length-3}</small>`:''}</span>`:''}${ev.length?`<small class="home-phone-count">${ev.length}개</small>`:''}</button>`;
   }).join('');
   
 
