@@ -2584,26 +2584,6 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
 #monthlyView #cal .monthly-event-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #monthlyView #cal .monthly-event-scroll .ev{flex-shrink:0}
 </style>
-<style id="monthly-plan-kind-v1">
-#entryTypeChooser{display:flex;gap:8px;margin:0 0 12px}
-#entryTypeChooser[hidden]{display:none!important}
-#entryTypeChooser button{flex:1;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;cursor:pointer}
-#entryTypeChooser button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
-#modal #save:disabled{opacity:.55;cursor:wait}
-#monthlyView #cal .monthly-task{border-left:2px solid var(--accent);padding-left:5px!important}
-#monthlyView #cal .monthly-task:before{content:"☐ ";color:var(--accent);font-weight:700}
-#monthlyView #cal .monthly-task.is-done:before{content:"☑ "}
-#monthlyView #cal .monthly-task.is-done{text-decoration:line-through;opacity:.65}
-</style>
-<style id="monthly-origin-v1">
-#week > .wday .week-events{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;scrollbar-width:thin}
-#week .weekly-month-task{border-left:2px solid var(--accent);align-items:flex-start}
-#week .weekly-month-task-label{flex:0 0 auto;font-size:10px;color:var(--muted);line-height:1.5;font-weight:700}
-#week .weekly-month-task .task-carry-btn{flex:0 0 auto}
-#editModal .edit-month-origin{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:13px;color:var(--muted);cursor:pointer}
-#editModal .edit-month-origin[hidden]{display:none!important}
-#editModal #editMonthOrigin{width:15px;height:15px;padding:0;accent-color:var(--accent)}
-</style>
 </head>
 <body>
 <div class="app tab-app home-active">
@@ -2731,7 +2711,7 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
     </section>
   </main>
 </div>
-<div class="modal" id="modal"><div class="box"><h2 id="modalDate">일정 추가</h2><div id="entryTypeChooser" role="group" aria-label="등록 종류" hidden><button type="button" data-entry-type="event" aria-pressed="true">일정</button><button type="button" data-entry-type="task" aria-pressed="false">할 일</button></div><input id="eventText" placeholder="이 날짜의 주요 일정을 입력하세요" aria-label="내용">
+<div class="modal" id="modal"><div class="box"><h2 id="modalDate">일정 추가</h2><input id="eventText" placeholder="이 날짜의 주요 일정을 입력하세요">
 <div class="color-picker" id="eventColors">
   <span class="color-label">색상</span>
   <button type="button" class="color-dot selected" data-color="" title="무색"></button>
@@ -2745,7 +2725,7 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
 <div class="modal" id="editModal">
   <div class="box">
     <h2 id="editTitle">내용 수정</h2>
-    <input id="editText" placeholder="내용을 입력하세요"><label id="editMonthOriginLabel" class="edit-month-origin" hidden><input type="checkbox" id="editMonthOrigin"> 월간계획에도 표시</label>
+    <input id="editText" placeholder="내용을 입력하세요">
     <div class="color-picker" id="editColors">
       <span class="color-label">색상</span>
       <button type="button" class="color-dot selected" data-color="" title="무색"></button>
@@ -2916,22 +2896,13 @@ function decodeStickyContent(raw){
   }catch(e){return {body:content,meta:null};}
 }
 
-const MONTH_TASK_PREFIX='[[WD_MONTHLY_TASK_V1]]\n';
 function decodeTaskCarry(raw){
- let s=String(raw??'');const origin=s.startsWith(MONTH_TASK_PREFIX)?'monthly':'weekly';
- if(origin==='monthly')s=s.slice(MONTH_TASK_PREFIX.length);
- const m=s.match(/^\[\[WD_CARRY_V1:([^\]]+)\]\]\n/);
- if(!m)return {text:s,carry:null,origin};
- try{const v=JSON.parse(decodeURIComponent(m[1]));if(v&&['delayed','inherited'].includes(v.status))return {text:s.slice(m[0].length),carry:v,origin};}catch(e){}
- return {text:s,carry:null,origin};
+ const s=String(raw??'');const m=s.match(/^\[\[WD_CARRY_V1:([^\]]+)\]\]\n/);
+ if(!m)return {text:s,carry:null};
+ try{const v=JSON.parse(decodeURIComponent(m[1]));if(v&&['delayed','inherited'].includes(v.status))return {text:s.slice(m[0].length),carry:v};}catch(e){}
+ return {text:s,carry:null};
 }
-function encodeTaskCarry(text,carry,origin='weekly'){
- const body=carry?'[[WD_CARRY_V1:'+encodeURIComponent(JSON.stringify(carry))+']]\n'+text:text;
- return (origin==='monthly'?MONTH_TASK_PREFIX:'')+body;
-}
-function monthlyTasksFor(k){return (tasks[k]||[]).filter(t=>t.origin==='monthly')}
-function weeklyTasksFor(k){return (tasks[k]||[]).filter(t=>t.origin!=='monthly')}
-function monthlyEventsFor(k){return (events[k]||[]).filter(e=>e.origin!=='home')}
+function encodeTaskCarry(text,carry){return carry?'[[WD_CARRY_V1:'+encodeURIComponent(JSON.stringify(carry))+']]\n'+text:text;}
 function nextTaskDate(k){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+1);return key(d)}
 const carryTaskBusy=new Set();
 async function carryTaskForward(id){
@@ -2948,7 +2919,7 @@ async function carryTaskForward(id){
  if(!turningOff){
   const day=new Date(to+'T12:00:00').getDay();
   const max=(day===0||day===6)?2:10;
-  if(!linked&&weeklyTasksFor(to).length>=max){
+  if(!linked&&(tasks[to]||[]).length>=max){
    alert('다음 날 할 일 등록 한도에 도달했어요. 다음 날 목록을 정리한 뒤 다시 시도해 주세요.');return;
   }
  }
@@ -2957,7 +2928,7 @@ async function carryTaskForward(id){
   setSync('저장 중…','saving');
   if(turningOff){
    // 원본 상태부터 해제하고, 실제 연결된 이월 항목만 삭제한다.
-   await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,null,task.origin)});
+   await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,null)});
    task.carry=null;
    if(linked){
     try{
@@ -2965,7 +2936,7 @@ async function carryTaskForward(id){
      tasks[to]=(tasks[to]||[]).filter(t=>String(t.id)!==String(linked.id));
     }catch(err){
      // 연결 항목 삭제 실패 시 원본도 되돌려 일관성을 유지한다.
-     try{await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,oldCarry,task.origin)});task.carry=oldCarry;}catch(rollback){console.error('이어하기 복구 실패',rollback);}
+     try{await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,oldCarry)});task.carry=oldCarry;}catch(rollback){console.error('이어하기 복구 실패',rollback);}
      throw err;
     }
    }
@@ -2974,11 +2945,11 @@ async function carryTaskForward(id){
    if(!linked){
     const inherited={status:'inherited',sourceId:sid,sourceDate:from};
     const result=await apiPost({action:'add',type:'task',date:to,position:String(task.col??0),content:encodeTaskCarry(task.text,inherited),done:false,color:task.color||''});
-    created={id:result.id,text:task.text,done:false,col:task.col??0,color:task.color||'',carry:inherited,origin:'weekly'};
+    created={id:result.id,text:task.text,done:false,col:task.col??0,color:task.color||'',carry:inherited};
     (tasks[to]??=[]).push(created);
    }
    const delayed={status:'delayed',nextDate:to};
-   try{await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,delayed,task.origin)});}
+   try{await apiPost({action:'update',id:task.id,content:encodeTaskCarry(task.text,delayed)});}
    catch(err){
     if(created){
      try{await apiPost({action:'delete',id:created.id});tasks[to]=(tasks[to]||[]).filter(t=>String(t.id)!==String(created.id));}
@@ -3002,13 +2973,12 @@ function rebuildState(rows){
   serverRows.forEach(r=>{
     const dateKey=normalizeServerDate(r.date);
     if(r.type==='event'){
-      (events[dateKey]??=[]).push({id:r.id,text:String(r.content??''),color:String(r.color??r.colour??''),origin:String(r.position)==='home'?'home':'monthly'});
+      (events[dateKey]??=[]).push({id:r.id,text:String(r.content??''),color:String(r.color??r.colour??'')});
     }else if(r.type==='task'){
       (tasks[dateKey]??=[]).push({
         id:r.id,
         text:decodeTaskCarry(r.content).text,
         carry:decodeTaskCarry(r.content).carry,
-        origin:decodeTaskCarry(r.content).origin,
         done:r.done===true || String(r.done).toLowerCase()==='true',
         col:([0,1].includes(parseInt(String(r.position),10))?parseInt(String(r.position),10):0),
         rank:String(r.position).includes(':')?Number(String(r.position).split(':')[1])||0:0,
@@ -3177,11 +3147,10 @@ function renderCal(){
  for(let i=first-1;i>=0;i--)arr.push(new Date(y,m,-i)); for(let d=1;d<=last;d++)arr.push(new Date(y,m,d)); let n=1;while(arr.length<42)arr.push(new Date(y,m+1,n++));
  $('#cal').innerHTML=arr.map(d=>{
    let k=key(d),other=d.getMonth()!=m,sel=k==key(selected),tod=k==key(now);let hol=holidays[k]||'', dow=d.getDay();
-   const dayEvents=monthlyEventsFor(k),dayTasks=monthlyTasksFor(k),total=dayEvents.length+dayTasks.length;
    return `<div class="day ${other?'other':''} ${sel?'selected':''} ${tod?'today':''} ${hol?'holiday':''} ${dow===0?'sunday':''} ${dow===6?'saturday':''}" data-k="${k}">
-     <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${total>(hol?2:3)?`<span class="monthly-event-count" title="일정 ${dayEvents.length}개 · 할 일 ${dayTasks.length}개">${total}개</span>`:''}</div>
+     <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${(events[k]||[]).length>(hol?2:3)?`<span class="monthly-event-count">${(events[k]||[]).length}개</span>`:''}</div>
      ${hol?`<div class="holiday-name">${hol}</div>`:''}
-     <div class="monthly-event-scroll" aria-label="일정 및 할 일 목록">${dayEvents.map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${esc(String(e.id))}">${esc(e.text)}</div>`).join('')}${dayTasks.map(t=>`<div class="ev monthly-task ${t.done?'is-done':''} ${t.color?'mark-'+t.color:''}" data-month-edit-task="${esc(String(t.id))}" data-date="${k}" title="할 일 수정">${esc(t.text)}</div>`).join('')}</div>
+     <div class="monthly-event-scroll" aria-label="일정 목록">${(events[k]||[]).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${e.id}">${esc(e.text)}</div>`).join('')}</div>
    </div>`
  }).join('');
  document.querySelectorAll('[data-edit-event]').forEach(el=>el.onclick=e=>{
@@ -3194,16 +3163,12 @@ function renderCal(){
    }
    if(item) openEdit('event',key,item);
  });
- document.querySelectorAll('[data-month-edit-task]').forEach(el=>el.onclick=e=>{
-   e.stopPropagation();
-   const k=el.dataset.date;
-   const item=(tasks[k]||[]).find(t=>String(t.id)===el.dataset.monthEditTask);
-   if(item)openEdit('task',k,item);
- });
- document.querySelectorAll('#monthlyView #cal .day').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('.day').forEach(el=>el.onclick=()=>{
    let [y,m,d]=el.dataset.k.split('-').map(Number);
    selected=new Date(y,m-1,d);weekStart=monday(selected);renderCal();renderWeek();
-   openPlanEntry(el.dataset.k,true);
+   modalKey=el.dataset.k;$('#modalDate').textContent=`${m}월 ${d}일 일정`;$('#eventText').value='';
+   setEventColor('');
+   $('#modal').classList.add('on');$('#eventText').focus()
  })
 }
 
@@ -3296,8 +3261,8 @@ function renderWeek(){
  let names=['월','화','수','목','금','토','일'], html='';
  for(let i=0;i<7;i++){
    let d=new Date(weekStart);d.setDate(d.getDate()+i);
-   let k=key(d), list=weeklyTasksFor(k);
-   // Only weekly/home TODOs belong in the lower direct-entry lane.
+   let k=key(d), list=tasks[k]||[];
+   // Weekly view has a single TODO lane; never hide tasks with legacy or unusual position values.
    let left=list;
    let right=[];
    const colHtml=(items,col)=>`
@@ -3325,20 +3290,16 @@ function renderWeek(){
          <button data-plus="${k}" data-col="${col}">↵</button>
        </div>
      </div>`;
-   const dayEvents=events[k]||[], monthTasks=monthlyTasksFor(k);
+   const dayEvents=events[k]||[];
    const weeklyChecks=readWeeklyScheduleChecks(key(weekStart));
-   const eventHtml=`<div class="week-events" aria-label="일정 및 월간계획에서 가져온 할 일">
+   const eventHtml=`<div class="week-events">
      <div class="week-events-label">SCHEDULE</div>
-     ${dayEvents.map(e=>`<div class="week-event ${e.color?'mark-'+e.color:''} ${weeklyChecks[String(e.id)]?'week-event-checked':''}">
+     ${dayEvents.length
+       ? dayEvents.map(e=>`<div class="week-event ${e.color?'mark-'+e.color:''} ${weeklyChecks[String(e.id)]?'week-event-checked':''}">
            <input type="checkbox" class="week-event-check" data-week-check="${esc(String(e.id))}" data-date="${k}" ${weeklyChecks[String(e.id)]?'checked':''} aria-label="주간계획 일정 완료 체크">
            <span class="week-event-text" data-week-event="${esc(String(e.id))}" data-date="${k}">${esc(e.text)}</span>
-         </div>`).join('')}
-     ${monthTasks.map(t=>`<div class="week-event weekly-month-task ${t.color?'mark-'+t.color:''} ${t.done?'week-event-checked':''}">
-           <input type="checkbox" class="week-event-check" data-month-task-check="${esc(String(t.id))}" ${t.done?'checked':''} aria-label="월간 할 일 완료 체크">
-           <span class="weekly-month-task-label">할 일</span><span class="week-event-text" data-week-month-task="${esc(String(t.id))}" data-date="${k}">${esc(t.text)}${t.carry?.status==='delayed'?' ↪ 이어하기':''}</span>
-           ${!t.done?`<button type="button" class="task-carry-btn ${t.carry?.status==='delayed'?'is-on':''}" data-carry="${esc(String(t.id))}" aria-label="이어하기">↪</button>`:''}
-         </div>`).join('')}
-     ${!dayEvents.length&&!monthTasks.length?'<div class="week-event-empty">등록된 일정 없음</div>':''}
+         </div>`).join('')
+       : '<div class="week-event-empty">등록된 일정 없음</div>'}
    </div>`;
    html+=`<div class="wday">
      <div class="wlabel ${k==key(selected)?'active':''} ${i===5?'sat':''} ${i===6?'sun':''} ${holidays[k]?'holiday':''}"><span class="wname">${names[i]}</span><span class="wdate">${d.getDate()}</span></div>
@@ -3405,13 +3366,6 @@ function renderWeek(){
  document.querySelectorAll('[data-carry]').forEach(x=>x.onclick=()=>carryTaskForward(x.dataset.carry));
  document.querySelectorAll('[data-add]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')addTask(x.dataset.add,x,+x.dataset.col)});
  document.querySelectorAll('[data-week-check]').forEach(el=>el.onchange=()=>setWeeklyScheduleChecked(el.dataset.date,el.dataset.weekCheck,el.checked));
- document.querySelectorAll('[data-month-task-check]').forEach(el=>el.onchange=()=>updateTask(el.dataset.monthTaskCheck,el.checked));
- document.querySelectorAll('[data-week-month-task]').forEach(el=>el.onclick=e=>{
-   e.stopPropagation();
-   const k=el.dataset.date;
-   const item=monthlyTasksFor(k).find(t=>String(t.id)===el.dataset.weekMonthTask);
-   if(item)openEdit('task',k,item);
- });
  document.querySelectorAll('[data-week-event]').forEach(el=>el.onclick=e=>{
    e.stopPropagation();
    const k=el.dataset.date,id=el.dataset.weekEvent;
@@ -3465,7 +3419,7 @@ async function flushTaskOrder(q){
  if(q.saving||q.savedRevision===q.revision)return;
  q.saving=true;
  const revision=q.revision;
- const group=weeklyTasksFor(q.date);
+ const group=(tasks[q.date]||[]);
  // Snapshot IDs and order before awaiting network calls.
  const snapshot=group.map((t,i)=>({id:t.id,rank:(i+1)*100}));
  setSync('순서 저장 중…','saving');
@@ -3491,31 +3445,32 @@ async function flushTaskOrder(q){
 }
 function reorderWeekTask(date,col,sourceId,targetId){
  if(String(sourceId)===String(targetId))return;
- const group=[...weeklyTasksFor(date)];
+ const list=tasks[date]||[];
+ const group=[...list];
  const from=group.findIndex(t=>String(t.id)===String(sourceId));
  const to=group.findIndex(t=>String(t.id)===String(targetId));
  if(from<0||to<0)return;
  const [moved]=group.splice(from,1);
  group.splice(to,0,moved);
- tasks[date]=[...monthlyTasksFor(date),...group];
+ tasks[date]=group;
  group.forEach((t,i)=>{t.rank=(i+1)*100;});
  renderWeek();refreshHomeIfActive();
  scheduleTaskOrderSave(date,col);
 }
-async function addTask(k,input,col,origin='weekly'){
+async function addTask(k,input,col){
   const v=input.value.trim();
-  if(!v)return false;
+  if(!v)return;
 
   const taskDate=new Date(k+'T00:00:00');
   const taskDay=taskDate.getDay();
   const maxTasks=(taskDay===0||taskDay===6)?2:10;
-  const currentTotal=weeklyTasksFor(k).length;
+  const currentTotal=(tasks[k]||[]).length;
 
-  if(origin!=='monthly'&&currentTotal>=maxTasks){
+  if(currentTotal>=maxTasks){
     alert(taskDay===0||taskDay===6
       ? '토·일은 할 일을 최대 2개까지 등록할 수 있어요.'
       : '평일은 할 일을 최대 10개까지 등록할 수 있어요.');
-    return false;
+    return;
   }
 
   const color=input.dataset.color||'';
@@ -3526,7 +3481,7 @@ async function addTask(k,input,col,origin='weekly'){
       type:'task',
       date:k,
       position:String(col)+':'+((Math.max(0,...(tasks[k]||[]).filter(t=>(t.col||0)===col).map(t=>t.rank||0)))+100),
-      content:encodeTaskCarry(v,null,origin),
+      content:v,
       done:false,
       color
     });
@@ -3534,29 +3489,26 @@ async function addTask(k,input,col,origin='weekly'){
       id:r.id,
       text:v,
       done:false,
-      origin,
       col,
       rank:Math.max(0,...(tasks[k]||[]).filter(t=>(t.col||0)===col).map(t=>t.rank||0))+100,
       color
     });
     input.value='';
     input.dataset.color='';
-    renderCal();renderWeek();refreshHomeIfActive();
+    renderWeek();refreshHomeIfActive();
     setSync('저장됨');
-    return true;
   }catch(e){
     console.error(e);
     setSync('저장 실패');
     alert('할 일을 저장하지 못했습니다.');
-    return false;
   }
 }
 
 async function updateTask(id,done){
  const found=Object.values(tasks).flat().find(t=>t.id===id); if(!found)return;
- found.done=done; renderCal();renderWeek();refreshHomeIfActive();
+ found.done=done; renderWeek();refreshHomeIfActive();
  try{await apiPost({action:'update',id,done})}
- catch(e){found.done=!done;renderCal();renderWeek();refreshHomeIfActive();setSync('저장 실패','error');alert('완료 상태를 저장하지 못했습니다.')}
+ catch(e){found.done=!done;renderWeek();refreshHomeIfActive();setSync('저장 실패','error');alert('완료 상태를 저장하지 못했습니다.')}
 }
 
 async function deleteTask(id){
@@ -3638,7 +3590,7 @@ function renderHome(){
   $('#homeMiniMonth').style.setProperty('--home-month-weeks',String(cells.length/7));
   $('#homeMiniMonth').innerHTML=['일','월','화','수','목','금','토'].map((x,i)=>`<span class="home-mini-weekday ${i===0?'sun':''}">${x}</span>`).join('')+cells.map(d=>{
     if(!d)return '<span class="home-mini-blank"></span>';
-    const k=key(d),ev=[...monthlyEventsFor(k),...monthlyTasksFor(k).map(t=>({...t,text:(t.done?'☑ ':'☐ ')+t.text}))],hol=holidays[k]||'',isToday=k===todayKey;
+    const k=key(d),ev=events[k]||[],hol=holidays[k]||'',isToday=k===todayKey;
     return `<button type="button" class="home-mini-date ${isToday?'is-today':''}" data-home-month-date="${k}" title="${esc(hol||'')} ${ev.length}개 일정"><span>${d.getDate()}</span>${hol?`<small class="home-mini-holiday">${esc(hol)}</small>`:''}${ev.length?`<span class="home-mini-event-list">${ev.slice(0,3).map(x=>`<small class="home-mini-event ${x.color?'mark-'+x.color:''}">${esc(x.text)}</small>`).join('')}${ev.length>3?`<small class="home-mini-more">+${ev.length-3}</small>`:''}</span>`:''}</button>`;
   }).join('');
   
@@ -3673,7 +3625,12 @@ function renderHome(){
     if(item)openEdit('task',x.dataset.date,item);
   });
   root.querySelectorAll('[data-home-add-event]').forEach(x=>x.onclick=()=>{
-    openPlanEntry(x.dataset.homeAddEvent,false);
+    modalKey=x.dataset.homeAddEvent;
+    const [y,m,d]=modalKey.split('-').map(Number);
+    $('#modalDate').textContent=`${m}월 ${d}일 일정`;
+    $('#eventText').value='';
+    $('#modal').classList.add('on');
+    $('#eventText').focus();
   });
   root.querySelectorAll('[data-home-add-task]').forEach(x=>x.onclick=()=>{
     const k=x.dataset.homeAddTask;
@@ -4321,8 +4278,6 @@ function openEdit(type,key,item){
  editState={type,key,id:item.id,color:item.color||''};
  $('#editTitle').textContent=type==='event'?'일정 수정':'할 일 수정';
  $('#editText').value=item.text||'';
- $('#editMonthOriginLabel').hidden=type!=='task';
- $('#editMonthOrigin').checked=type==='task'&&item.origin==='monthly';
  setEditColor(item.color||'');
  $('#editModal').classList.add('on');
  $('#editText').focus();
@@ -4336,15 +4291,10 @@ $('#editSave').onclick=async()=>{
  try{
    setSync('저장 중…','saving');
    const oldTask=editState.type==='task'?(tasks[editState.key]||[]).find(x=>String(x.id)===String(editState.id)):null;
-   const origin=$('#editMonthOrigin').checked?'monthly':'weekly';
-   if(oldTask?.origin==='monthly'&&origin==='weekly'){
-     const day=new Date(editState.key+'T12:00:00').getDay(),max=(day===0||day===6)?2:10;
-     if(weeklyTasksFor(editState.key).length>=max){alert('주간계획의 할 일 등록 한도에 도달했어요.');return;}
-   }
-   await apiPost({action:'update',id:editState.id,content:oldTask?encodeTaskCarry(v,oldTask.carry,origin):v,color:editState.color});
+   await apiPost({action:'update',id:editState.id,content:oldTask?encodeTaskCarry(v,oldTask.carry):v,color:editState.color});
    const bucket=editState.type==='event'?events:tasks;
    const item=(bucket[editState.key]||[]).find(x=>String(x.id)===String(editState.id));
-   if(item){item.text=v;item.color=editState.color;if(oldTask)item.origin=origin}
+   if(item){item.text=v;item.color=editState.color}
    $('#editModal').classList.remove('on');
    renderCal();
    renderWeek();refreshHomeIfActive();
@@ -4382,59 +4332,23 @@ function setEventColor(color){
 document.querySelectorAll('#eventColors .color-dot').forEach(x=>x.onclick=()=>setEventColor(x.dataset.color||''));
 document.addEventListener('click',()=>document.querySelectorAll('.task-palette.on').forEach(x=>x.classList.remove('on')));
 
-let selectedEntryType='event',selectedEntryOrigin='monthly';
-function setPlanEntryType(type){
- selectedEntryType=type==='task'?'task':'event';
- const [y,m,d]=modalKey.split('-').map(Number);
- const label=selectedEntryType==='task'?'할 일':'일정';
- $('#modalDate').textContent=`${m}월 ${d}일 ${label}`;
- $('#eventText').placeholder=selectedEntryType==='task'?'이 날짜의 할 일을 입력하세요':'이 날짜의 주요 일정을 입력하세요';
- document.querySelectorAll('[data-entry-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.entryType===selectedEntryType)));
-}
-function openPlanEntry(date,allowTask){
- if($('#save').disabled)return;
- modalKey=date;
- selectedEntryOrigin=allowTask?'monthly':'home';
- $('#entryTypeChooser').hidden=!allowTask;
- setPlanEntryType('event');
- $('#eventText').value='';
- $('#eventText').dataset.color='';
- setEventColor('');
- $('#modal').classList.add('on');
- $('#eventText').focus();
-}
-document.querySelectorAll('[data-entry-type]').forEach(b=>b.onclick=()=>{
- if(!$('#save').disabled){setPlanEntryType(b.dataset.entryType);$('#eventText').focus();}
-});
-function closePlanEntry(){
- if(!$('#save').disabled)$('#modal').classList.remove('on');
-}
-$('#cancel').onclick=closePlanEntry;
+$('#cancel').onclick=()=>$('#modal').classList.remove('on');
+
 $('#save').onclick=async()=>{
- const input=$('#eventText'),btn=$('#save');
- if(btn.disabled)return;
- const v=input.value.trim();
- if(!v){closePlanEntry();return}
- const date=modalKey,type=selectedEntryType,color=selectedEventColor||'';
- btn.disabled=true;
+ let v=$('#eventText').value.trim();
+ if(!v){$('#modal').classList.remove('on');return}
+ $('#modal').classList.remove('on');
  try{
-   if(type==='task'){
-     input.dataset.color=color;
-     if(!await addTask(date,input,0,'monthly'))return;
-   }else{
-     const origin=selectedEntryOrigin;
-     const r=await apiPost({action:'add',type:'event',date,position:origin==='home'?'home':'',content:v,color});
-     (events[date]??=[]).push({id:r.id,text:v,color,origin});
-     renderCal();renderWeek();refreshHomeIfActive();
-   }
-   $('#modal').classList.remove('on');
- }catch(e){
-   console.error(e);setSync('저장 실패','error');
-   alert(type==='task'?'할 일을 저장하지 못했습니다.':'일정을 저장하지 못했습니다.');
- }finally{btn.disabled=false;}
+   const color=selectedEventColor||'';
+   const r=await apiPost({action:'add',type:'event',date:modalKey,position:'',content:v,color});
+   (events[modalKey]??=[]).push({id:r.id,text:v,color});
+   renderCal();
+   renderWeek();refreshHomeIfActive();
+ }catch(e){console.error(e);setSync('저장 실패','error');alert('일정을 저장하지 못했습니다.')}
 };
-$('#eventText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#save').click()}};
-$('#modal').onclick=e=>{if(e.target.id==='modal')closePlanEntry()};
+
+$('#eventText').onkeydown=e=>{if(e.key==='Enter')$('#save').click()};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
 $('#today').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now);
 
 renderCal();renderWeek();showView('home');
