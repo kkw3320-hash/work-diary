@@ -2584,6 +2584,17 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
 #monthlyView #cal .monthly-event-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #monthlyView #cal .monthly-event-scroll .ev{flex-shrink:0}
 </style>
+<style id="monthly-plan-kind-v1">
+#entryTypeChooser{display:flex;gap:8px;margin:0 0 12px}
+#entryTypeChooser[hidden]{display:none!important}
+#entryTypeChooser button{flex:1;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;cursor:pointer}
+#entryTypeChooser button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+#modal #save:disabled{opacity:.55;cursor:wait}
+#monthlyView #cal .monthly-task{border-left:2px solid var(--accent);padding-left:5px!important}
+#monthlyView #cal .monthly-task:before{content:"☐ ";color:var(--accent);font-weight:700}
+#monthlyView #cal .monthly-task.is-done:before{content:"☑ "}
+#monthlyView #cal .monthly-task.is-done{text-decoration:line-through;opacity:.65}
+</style>
 </head>
 <body>
 <div class="app tab-app home-active">
@@ -2711,7 +2722,7 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
     </section>
   </main>
 </div>
-<div class="modal" id="modal"><div class="box"><h2 id="modalDate">일정 추가</h2><input id="eventText" placeholder="이 날짜의 주요 일정을 입력하세요">
+<div class="modal" id="modal"><div class="box"><h2 id="modalDate">일정 추가</h2><div id="entryTypeChooser" role="group" aria-label="등록 종류" hidden><button type="button" data-entry-type="event" aria-pressed="true">일정</button><button type="button" data-entry-type="task" aria-pressed="false">할 일</button></div><input id="eventText" placeholder="이 날짜의 주요 일정을 입력하세요" aria-label="내용">
 <div class="color-picker" id="eventColors">
   <span class="color-label">색상</span>
   <button type="button" class="color-dot selected" data-color="" title="무색"></button>
@@ -3147,10 +3158,11 @@ function renderCal(){
  for(let i=first-1;i>=0;i--)arr.push(new Date(y,m,-i)); for(let d=1;d<=last;d++)arr.push(new Date(y,m,d)); let n=1;while(arr.length<42)arr.push(new Date(y,m+1,n++));
  $('#cal').innerHTML=arr.map(d=>{
    let k=key(d),other=d.getMonth()!=m,sel=k==key(selected),tod=k==key(now);let hol=holidays[k]||'', dow=d.getDay();
+   const dayEvents=events[k]||[],dayTasks=tasks[k]||[],total=dayEvents.length+dayTasks.length;
    return `<div class="day ${other?'other':''} ${sel?'selected':''} ${tod?'today':''} ${hol?'holiday':''} ${dow===0?'sunday':''} ${dow===6?'saturday':''}" data-k="${k}">
-     <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${(events[k]||[]).length>(hol?2:3)?`<span class="monthly-event-count">${(events[k]||[]).length}개</span>`:''}</div>
+     <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${total>(hol?2:3)?`<span class="monthly-event-count" title="일정 ${dayEvents.length}개 · 할 일 ${dayTasks.length}개">${total}개</span>`:''}</div>
      ${hol?`<div class="holiday-name">${hol}</div>`:''}
-     <div class="monthly-event-scroll" aria-label="일정 목록">${(events[k]||[]).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${e.id}">${esc(e.text)}</div>`).join('')}</div>
+     <div class="monthly-event-scroll" aria-label="일정 및 할 일 목록">${dayEvents.map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${esc(String(e.id))}">${esc(e.text)}</div>`).join('')}${dayTasks.map(t=>`<div class="ev monthly-task ${t.done?'is-done':''} ${t.color?'mark-'+t.color:''}" data-month-edit-task="${esc(String(t.id))}" data-date="${k}" title="할 일 수정">${esc(t.text)}</div>`).join('')}</div>
    </div>`
  }).join('');
  document.querySelectorAll('[data-edit-event]').forEach(el=>el.onclick=e=>{
@@ -3163,12 +3175,16 @@ function renderCal(){
    }
    if(item) openEdit('event',key,item);
  });
- document.querySelectorAll('.day').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('[data-month-edit-task]').forEach(el=>el.onclick=e=>{
+   e.stopPropagation();
+   const k=el.dataset.date;
+   const item=(tasks[k]||[]).find(t=>String(t.id)===el.dataset.monthEditTask);
+   if(item)openEdit('task',k,item);
+ });
+ document.querySelectorAll('#monthlyView #cal .day').forEach(el=>el.onclick=()=>{
    let [y,m,d]=el.dataset.k.split('-').map(Number);
    selected=new Date(y,m-1,d);weekStart=monday(selected);renderCal();renderWeek();
-   modalKey=el.dataset.k;$('#modalDate').textContent=`${m}월 ${d}일 일정`;$('#eventText').value='';
-   setEventColor('');
-   $('#modal').classList.add('on');$('#eventText').focus()
+   openPlanEntry(el.dataset.k,true);
  })
 }
 
@@ -3459,7 +3475,7 @@ function reorderWeekTask(date,col,sourceId,targetId){
 }
 async function addTask(k,input,col){
   const v=input.value.trim();
-  if(!v)return;
+  if(!v)return false;
 
   const taskDate=new Date(k+'T00:00:00');
   const taskDay=taskDate.getDay();
@@ -3470,7 +3486,7 @@ async function addTask(k,input,col){
     alert(taskDay===0||taskDay===6
       ? '토·일은 할 일을 최대 2개까지 등록할 수 있어요.'
       : '평일은 할 일을 최대 10개까지 등록할 수 있어요.');
-    return;
+    return false;
   }
 
   const color=input.dataset.color||'';
@@ -3495,12 +3511,14 @@ async function addTask(k,input,col){
     });
     input.value='';
     input.dataset.color='';
-    renderWeek();refreshHomeIfActive();
+    renderCal();renderWeek();refreshHomeIfActive();
     setSync('저장됨');
+    return true;
   }catch(e){
     console.error(e);
     setSync('저장 실패');
     alert('할 일을 저장하지 못했습니다.');
+    return false;
   }
 }
 
@@ -3625,12 +3643,7 @@ function renderHome(){
     if(item)openEdit('task',x.dataset.date,item);
   });
   root.querySelectorAll('[data-home-add-event]').forEach(x=>x.onclick=()=>{
-    modalKey=x.dataset.homeAddEvent;
-    const [y,m,d]=modalKey.split('-').map(Number);
-    $('#modalDate').textContent=`${m}월 ${d}일 일정`;
-    $('#eventText').value='';
-    $('#modal').classList.add('on');
-    $('#eventText').focus();
+    openPlanEntry(x.dataset.homeAddEvent,false);
   });
   root.querySelectorAll('[data-home-add-task]').forEach(x=>x.onclick=()=>{
     const k=x.dataset.homeAddTask;
@@ -4332,23 +4345,57 @@ function setEventColor(color){
 document.querySelectorAll('#eventColors .color-dot').forEach(x=>x.onclick=()=>setEventColor(x.dataset.color||''));
 document.addEventListener('click',()=>document.querySelectorAll('.task-palette.on').forEach(x=>x.classList.remove('on')));
 
-$('#cancel').onclick=()=>$('#modal').classList.remove('on');
-
+let selectedEntryType='event';
+function setPlanEntryType(type){
+ selectedEntryType=type==='task'?'task':'event';
+ const [y,m,d]=modalKey.split('-').map(Number);
+ const label=selectedEntryType==='task'?'할 일':'일정';
+ $('#modalDate').textContent=`${m}월 ${d}일 ${label}`;
+ $('#eventText').placeholder=selectedEntryType==='task'?'이 날짜의 할 일을 입력하세요':'이 날짜의 주요 일정을 입력하세요';
+ document.querySelectorAll('[data-entry-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.entryType===selectedEntryType)));
+}
+function openPlanEntry(date,allowTask){
+ if($('#save').disabled)return;
+ modalKey=date;
+ $('#entryTypeChooser').hidden=!allowTask;
+ setPlanEntryType('event');
+ $('#eventText').value='';
+ $('#eventText').dataset.color='';
+ setEventColor('');
+ $('#modal').classList.add('on');
+ $('#eventText').focus();
+}
+document.querySelectorAll('[data-entry-type]').forEach(b=>b.onclick=()=>{
+ if(!$('#save').disabled){setPlanEntryType(b.dataset.entryType);$('#eventText').focus();}
+});
+function closePlanEntry(){
+ if(!$('#save').disabled)$('#modal').classList.remove('on');
+}
+$('#cancel').onclick=closePlanEntry;
 $('#save').onclick=async()=>{
- let v=$('#eventText').value.trim();
- if(!v){$('#modal').classList.remove('on');return}
- $('#modal').classList.remove('on');
+ const input=$('#eventText'),btn=$('#save');
+ if(btn.disabled)return;
+ const v=input.value.trim();
+ if(!v){closePlanEntry();return}
+ const date=modalKey,type=selectedEntryType,color=selectedEventColor||'';
+ btn.disabled=true;
  try{
-   const color=selectedEventColor||'';
-   const r=await apiPost({action:'add',type:'event',date:modalKey,position:'',content:v,color});
-   (events[modalKey]??=[]).push({id:r.id,text:v,color});
-   renderCal();
-   renderWeek();refreshHomeIfActive();
- }catch(e){console.error(e);setSync('저장 실패','error');alert('일정을 저장하지 못했습니다.')}
+   if(type==='task'){
+     input.dataset.color=color;
+     if(!await addTask(date,input,0))return;
+   }else{
+     const r=await apiPost({action:'add',type:'event',date,position:'',content:v,color});
+     (events[date]??=[]).push({id:r.id,text:v,color});
+     renderCal();renderWeek();refreshHomeIfActive();
+   }
+   $('#modal').classList.remove('on');
+ }catch(e){
+   console.error(e);setSync('저장 실패','error');
+   alert(type==='task'?'할 일을 저장하지 못했습니다.':'일정을 저장하지 못했습니다.');
+ }finally{btn.disabled=false;}
 };
-
-$('#eventText').onkeydown=e=>{if(e.key==='Enter')$('#save').click()};
-$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+$('#eventText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#save').click()}};
+$('#modal').onclick=e=>{if(e.target.id==='modal')closePlanEntry()};
 $('#today').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now);
 
 renderCal();renderWeek();showView('home');
