@@ -2575,6 +2575,15 @@ a.shortcut-link:hover{background:var(--shortcut-button-bg,#d6e8f2)!important;fil
 #week > .wday .tasks>.taskcol{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:0!important;height:auto!important;transform:none!important;overflow:visible!important}
 #week > .wday .tasks>.taskcol>.task{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;flex-shrink:0!important}
 </style>
+<style id="monthly-all-events-scroll">
+#monthlyView #cal{grid-template-rows:repeat(6,minmax(0,1fr))!important}
+#monthlyView #cal .day{display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0!important;overflow:hidden!important}
+#monthlyView #cal .monthly-day-head{display:flex;align-items:center;justify-content:space-between;gap:3px;flex:0 0 auto;min-width:0}
+#monthlyView #cal .monthly-event-count{font-size:10px;color:var(--muted);white-space:nowrap}
+#monthlyView #cal .holiday-name{flex:0 0 auto}
+#monthlyView #cal .monthly-event-scroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#monthlyView #cal .monthly-event-scroll .ev{flex-shrink:0}
+</style>
 </head>
 <body>
 <div class="app tab-app home-active">
@@ -3139,9 +3148,9 @@ function renderCal(){
  $('#cal').innerHTML=arr.map(d=>{
    let k=key(d),other=d.getMonth()!=m,sel=k==key(selected),tod=k==key(now);let hol=holidays[k]||'', dow=d.getDay();
    return `<div class="day ${other?'other':''} ${sel?'selected':''} ${tod?'today':''} ${hol?'holiday':''} ${dow===0?'sunday':''} ${dow===6?'saturday':''}" data-k="${k}">
-     <span class="num">${d.getDate()}</span>
+     <div class="monthly-day-head"><span class="num">${d.getDate()}</span>${(events[k]||[]).length>(hol?2:3)?`<span class="monthly-event-count">${(events[k]||[]).length}개</span>`:''}</div>
      ${hol?`<div class="holiday-name">${hol}</div>`:''}
-     ${(events[k]||[]).slice(0,hol?2:3).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${e.id}">${esc(e.text)}</div>`).join('')}
+     <div class="monthly-event-scroll" aria-label="일정 목록">${(events[k]||[]).map(e=>`<div class="ev ${e.color?'mark-'+e.color:''}" data-edit-event="${e.id}">${esc(e.text)}</div>`).join('')}</div>
    </div>`
  }).join('');
  document.querySelectorAll('[data-edit-event]').forEach(el=>el.onclick=e=>{
